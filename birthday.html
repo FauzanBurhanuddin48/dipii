@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🌸 Happy Birthday, My Precious One 🌸</title>
+  <link rel="icon" href="https://i.ibb.co/hXZsYxZ/heart.png" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Dancing+Script:wght@600&display=swap');
+
+    :root{
+      --primary: #1e3a8a;
+      --accent: #ff6fb5;
+      --muted: rgba(255,255,255,0.85);
+      --bg1: linear-gradient(135deg,#fff6fb,#f0f8ff);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body.no-scroll { overflow: hidden; }
+    body { font-family:"Poppins",system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; background: var(--bg1); color: var(--primary); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+    /* PAGE BASE */
+    .page{
+      position:absolute; inset:0;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center; padding:28px;
+      opacity:0; pointer-events:none;
+      transition:opacity .6s ease, transform .6s ease;
+      transform: translateY(12px);
+      z-index:1;
+      width:100%;
+      min-height:100vh;
+    }
+    .page.active{ opacity:1; pointer-events:auto; transform: translateY(0); z-index:5; }
+    .page.static { position: static; display:block; min-height:100vh; padding:48px 20px; }
+
+    /* COMMON */
+    img.hero{ width:200px; height:200px; object-fit:contain; filter: drop-shadow(0 10px 20px rgba(30,58,138,0.12)); transform-origin:center; animation: bounceIn .9s cubic-bezier(.2,.9,.2,1); user-select: none; -webkit-user-drag: none; }
+    h1{ font-size:2.2rem; margin-top:18px; letter-spacing:0.5px; }
+    .highlight{ color: var(--primary); font-weight:700; }
+    p.lead{ margin-top:10px; color:#2b3b6a99; font-size:1rem }
+
+    .button{
+      margin-top:26px; padding:12px 28px; border-radius:999px;
+      background: linear-gradient(90deg,var(--primary),#2c4ca5);
+      color:white; border:none; cursor:pointer; font-weight:600;
+      box-shadow:0 8px 20px rgba(30,58,138,0.18);
+      transform-origin:center;
+      transition: transform .2s ease, box-shadow .2s ease;
+      position: relative; z-index: 9999; pointer-events: auto !important;
+    }
+    .button:active{ transform: scale(.98) }
+    .button.pulse{ animation: pulse 2.2s infinite; }
+
+    .small{ margin-top:10px; color:#2b3b6a66; font-size:.9rem; }
+
+    .sparkles { position:absolute; top:12vh; right:6vw; font-size:22px; opacity:.95; transform: rotate(-12deg); animation: floaty 4s ease-in-out infinite; pointer-events: none; z-index: 2; }
+    .envelope{ width:180px; height:180px; display:flex; align-items:center; justify-content:center; border-radius:20px; box-shadow: 0 20px 40px rgba(16,24,64,0.08); background: linear-gradient(180deg,#fff,#fff8fb); animation: envelopeFloat 3s ease-in-out infinite; pointer-events: none; z-index: 2; }
+
+    /* SHEET WRAP - allow overflow visible so photos show outside letter */
+    .sheet-wrap{
+      position:relative; width:100%; max-width:1100px;
+      margin: 0 auto;
+      height: auto;
+      display:block;
+      pointer-events:auto;
+      z-index: 3;
+      padding: 20px;
+      overflow: visible; /* important */
+    }
+
+    /* LETTER:
+       - z-index slightly lower than photos so photos can overlap edges
+       - but we make the TITLE (.letter h2) sit above photos
+    */
+    .letter{
+      width:72%; min-width:320px; max-width:880px;
+      height: auto;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.92));
+      border-radius:20px; padding:32px 36px; text-align:left;
+      box-shadow: 0 30px 70px rgba(30,58,138,0.12);
+      border-left:6px solid rgba(255,111,181,0.12);
+      overflow: visible; /* allow growth */
+      font-size:18px; line-height:1.65; color:#26324a;
+      white-space:pre-line; backdrop-filter: blur(6px);
+      position:relative;
+      z-index: 5; /* lower than photos */
+      margin: 0 auto 48px auto;
+      transition: font-size .15s linear;
+    }
+
+    .letter h2{
+      font-family:"Dancing Script",cursive; font-size:2rem; text-align:center; margin-bottom:8px; color:var(--primary);
+      position:relative; z-index: 10; /* title stays on top always */
+      background: linear-gradient(180deg, rgba(255,255,255,0.0), rgba(255,255,255,0.0)); /* transparent backdrop */
+      display:inline-block; padding: 0 12px;
+    }
+    #typedText {
+    white-space: normal; /* hindari rusak */
+    word-break: break-word;
+    }
+    /* photos container is visible overflow and photos default above letter */
+    .photos { position:absolute; inset:0; pointer-events:none; z-index: 6; overflow: visible; }
+    .photo{
+      position:absolute; width:140px; height:140px; object-fit:cover;
+      border-radius:14px; box-shadow:0 18px 36px rgba(27,40,90,0.12);
+      border:6px solid rgba(255,255,255,0.95);
+      transform-origin:center; pointer-events:auto;
+      z-index: 7; /* default above letter body but below title (which is 10) */
+    }
+    .photo.small{ width:110px; height:110px }
+    .photo.round { border-radius:999px; width:120px; height:120px }
+
+    /* animations */
+    @keyframes floatSlow { 0%{ transform: translateY(0) rotate(0); } 50%{ transform: translateY(-12px) rotate(3deg); } 100%{ transform: translateY(0) rotate(0) } }
+    @keyframes slowZoom { 0%{ transform: scale(.96) } 50%{ transform: scale(1.07) } 100%{ transform: scale(.96) } }
+    @keyframes gentleRotate { 0%{ transform: rotate(-6deg) } 50%{ transform: rotate(6deg) } 100%{ transform: rotate(-6deg) } }
+    @keyframes slideInLeft { from{ transform: translateX(-40px) scale(.95); opacity:0 } to{ transform: translateX(0) scale(1); opacity:1 } }
+    @keyframes slideInRight { from{ transform: translateX(40px) scale(.95); opacity:0 } to{ transform: translateX(0) scale(1); opacity:1 } }
+    @keyframes rotateFloat { 0%{ transform: rotate(0) translateY(0) } 50%{ transform: rotate(20deg) translateY(-10px) } 100%{ transform: rotate(0) translateY(0) } }
+
+    .falling { position:fixed; top:-40px; font-size:26px; animation: fall linear infinite; pointer-events:none; z-index:9999; opacity:0.95; }
+    @keyframes fall { to{ transform: translateY(110vh) rotate(360deg); opacity:0 } }
+
+    @media (max-width:900px){ .photos .photo{ width:110px; height:110px } .letter{ width:86% } img.hero{ width:160px; height:160px } }
+    @media (max-width:520px){ h1{ font-size:1.6rem } .letter{ padding:18px; font-size:15px } .photo{ width:90px; height:90px; border-width:5px } .button{ padding:10px 18px } }
+
+    @keyframes bounceIn{ from{ transform: translateY(-8px) scale(.94); opacity:0 } to{ transform: translateY(0) scale(1); opacity:1 } }
+    @keyframes envelopeFloat{ 0%{ transform: translateY(0) } 50%{ transform: translateY(-12px) } 100%{ transform: translateY(0) } }
+    @keyframes pulse{ 0%{ box-shadow: 0 8px 18px rgba(147,51,234,0.18) } 50%{ box-shadow:0 18px 30px rgba(147,51,234,0.28); transform:scale(1.03) } 100%{ box-shadow:0 8px 18px rgba(147,51,234,0.18); transform:scale(1) } }
+    @keyframes floaty{ 0%{ transform: translateY(0) } 50%{ transform: translateY(-8px)} 100%{ transform: translateY(0)} }
+
+    /* safety */
+    canvas { pointer-events: none !important; }
+    .sparkles, .envelope, .falling { pointer-events: none !important; }
+    .photo { pointer-events: auto !important; }
+    .button { z-index: 99999 !important; pointer-events: auto !important; }
+
+  </style>
+</head>
+<body class="no-scroll">
+
+  <!-- PAGE 1 -->
+  <div class="page active" id="page1" aria-label="cover">
+    <div class="sparkles" aria-hidden="true">✨ ✨</div>
+    <img src="1.gif" alt="cute icon" class="hero" draggable="false" />
+    <h1>Happy Birthday <span class="highlight">sayangkuu ˶ᵔ ᵕ ᵔ˶ ♡</span></h1>
+    <p class="lead">pencetttttttttt!!!!!!!! ✨</p>
+    <button class="button pulse" id="btnTo2" aria-label="Lanjut ke surprise">Kayaknya di sini</button>
+    <p class="small">Ciaelahhh tambah umur</p>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page" id="page2" aria-label="envelope">
+    <div class="envelope" aria-hidden="true">
+      <img src="write.gif" alt="envelope" style="width:120px;height:120px;object-fit:contain" draggable="false" />
+    </div>
+    <p class="lead" style="margin-top:18px">Cepattt bentar lagi sampee ( ∩´͈ ᐜ `͈∩)</p>
+    <button class="button" id="btnTo3">bukaa ‹𝟹</button>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="page" id="page3" aria-label="letter">
+    <div class="sheet-wrap">
+      <div class="letter" id="letter">
+        <h2>🌸 Happy Birthday, My Precious One 🌸</h2>
+        <div id="typedText" style="white-space:pre-line;"></div>
+      </div>
+      <div class="photos" id="photos" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <audio id="bgm" src="Party.mp3" loop></audio>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    // ------- CONFIG -------
+    const photoSrcs = [
+      'foto1.jpg','foto2.jpg','foto3.jpg','foto4.jpg','foto5.jpg','foto6.jpg'
+    ];
+
+    const fullMessage = `Hariii ini spesial bangettttt, karena hari ini dunia kedatangan seseorang yang paling berarti banget buat aku, yaitu kamuuu 💕.
+Aku bersyukur banget bisa ketemu sama kamu, kamuu bikin hariku lebih berwarna dengan tawa, perhatian, dan cintamu.
+
+You make my world brighter just by being you.
+Aku nggak butuh apa-apa lagi, cuma butuh kamu woilahh, karena dengan adanya kamu, aku udah punya segalanya. ✨
+
+Semoga di hari ulang tahunmu ini yang ke 22 tahun, semua doa terkabul, Diperlancar skripsinyaa, Apapun yang kamu inginkan terkabull, dan aku bisa terus ada di sisimu, not just today, but everyday.
+
+You mean everything to me 💖
+
+With all my love,
+Your one and only 💫
+Roblox itu luas sekali, 
+untungnya kita bertemu`;
+
+    // ------- NAVIGATION -------
+    function showPage(n) {
+      document.querySelectorAll('.page').forEach(p=>{
+        p.classList.remove('active','static');
+        p.style.position = 'absolute';
+        p.style.top = '0';
+        p.style.left = '0';
+        p.style.width = '100%';
+        p.style.minHeight = '100vh';
+      });
+
+      const next = document.getElementById('page'+n);
+
+      if(n === 3){
+        next.classList.add('static');
+        next.style.position = 'static';
+        document.body.classList.remove('no-scroll');
+      } else {
+        document.body.classList.add('no-scroll');
+      }
+
+      next.classList.add('active');
+    }
+
+    function goToPage(n){
+      showPage(n);
+      if(n===3){
+        startConfetti();
+        startFallingEmojis();
+        playMusic();
+        startTyping();
+        buildPhotos();
+      }
+    }
+
+    document.getElementById('btnTo2').addEventListener('click', ()=> goToPage(2));
+    document.getElementById('btnTo3').addEventListener('click', ()=> goToPage(3));
+
+    // ------- TYPING -------
+    function startTyping(){
+      const el = document.getElementById('typedText');
+      el.textContent = '';
+      let i = 0;
+      const speed = 25;
+      (function type(){
+        if(i < fullMessage.length){
+          el.textContent += fullMessage.charAt(i);
+          i++;
+          setTimeout(type, speed);
+        }
+      })();
+    }
+
+    function playMusic(){
+      const bgm = document.getElementById('bgm');
+      bgm.volume = 0.6;
+      bgm.play().catch(e => console.log('Autoplay blocked:', e));
+    }
+
+    function startConfetti(){
+      confetti({ particleCount: 220, spread: 160, origin: { y: 0.45 }, colors: ['#ff6fb5','#ffd166','#a78bfa','#60a5fa'] });
+      setTimeout(()=>confetti({ particleCount: 120, origin:{y:0.3} }), 600);
+    }
+
+    function startFallingEmojis(){
+      const emojis = ['💖','✨','💜','🌸','⭐'];
+      const interval = setInterval(()=>{
+        const el = document.createElement('div');
+        el.className = 'falling';
+        el.style.left = (Math.random()*100)+'vw';
+        el.style.fontSize = (18 + Math.random()*16) + 'px';
+        el.style.animationDuration = (4 + Math.random()*4) + 's';
+        el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        document.body.appendChild(el);
+        setTimeout(()=> el.remove(), 8500);
+      }, 350);
+      setTimeout(()=> clearInterval(interval), 18000);
+    }
+
+    // ------- BUILD PHOTOS (perbaikan posisi) -------
+    function buildPhotos(){
+    const container = document.getElementById('photos');
+    if(container.dataset.built) return;
+    container.dataset.built = '1';
+
+    // posisi baru agar tidak menimpa surat
+    const pos = [
+        {left: '6%', top: '6%', rotate:-8, size:'140px', cls:'', z:6},
+        {left: '84%', top: '6%', rotate:8, size:'120px', cls:'round', z:6},
+        {left: '80%', top: '68%', rotate:-6, size:'140px', cls:'', z:6},
+        {left: '8%', top: '68%', rotate:6, size:'120px', cls:'small', z:6},
+        // ✅ foto ke-5 dipindah ke samping kanan tengah
+        {left: '88%', top: '40%', rotate:0, size:'120px', cls:'small', z:7},
+        {left: '50%', top: '74%', rotate:0, size:'140px', cls:'', z:6}
+    ];
+
+    const animPool = ['floatSlow','slowZoom','gentleRotate','slideLeft','slideRight','rotateFloat'];
+
+    photoSrcs.forEach((src, idx) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `foto kenangan ${idx+1}`;
+        img.className = 'photo';
+
+        const p = pos[idx] || {left:`${10+idx*12}%`, top:`${10+idx*8}%`, rotate:0, size:'120px', z:7};
+        if(p.cls) img.classList.add(p.cls);
+
+        img.style.left = p.left;
+        img.style.top = p.top;
+        img.style.width = p.size;
+        img.style.height = p.size;
+        img.style.transform = `rotate(${p.rotate}deg)`;
+        img.style.zIndex = p.z;
+
+        const anim = animPool[Math.floor(Math.random()*animPool.length)];
+        img.style.animation = `${anim} ${6 + Math.random()*4}s ease-in-out infinite`;
+
+        img.style.cursor = 'pointer';
+        img.addEventListener('click', ()=> openLightbox(src));
+
+        container.appendChild(img);
+    });
+    }
+
+
+    function openLightbox(src){
+      const overlay = document.createElement('div');
+      overlay.style.position='fixed'; overlay.style.inset='0'; overlay.style.background='rgba(8,12,30,0.7)';
+      overlay.style.display='flex'; overlay.style.alignItems='center'; overlay.style.justifyContent='center';
+      overlay.style.zIndex=999999; overlay.onclick = ()=> overlay.remove();
+
+      const img = document.createElement('img');
+      img.src = src; img.style.maxWidth='92%'; img.style.maxHeight='86%';
+      img.style.borderRadius='14px'; img.style.boxShadow='0 30px 80px rgba(2,6,23,0.6)';
+      overlay.appendChild(img);
+      document.body.appendChild(overlay);
+    }
+
+    // keyboard support
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && document.getElementById('page1').classList.contains('active')) goToPage(2);
+      if(e.key === 'Enter' && document.getElementById('page2').classList.contains('active')) goToPage(3);
+      if(e.key === 'Escape') document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','static'));
+    });
+
+    // preload
+    (function preload(){
+      const imgs = ['1.gif','write.gif','Party.mp3', ...photoSrcs];
+      imgs.forEach(u=>{
+        if(u.endsWith('.mp3')) return;
+        const i = new Image(); i.src = u;
+      });
+    })();
+
+    // init
+    (function init(){
+      document.querySelectorAll('.page').forEach(p=>{
+        p.classList.remove('active','static');
+        p.style.position = 'absolute';
+      });
+      document.getElementById('page1').classList.add('active');
+      document.body.classList.add('no-scroll');
+    })();
+
+  </script>
+</body>
+</html>
